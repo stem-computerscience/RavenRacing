@@ -7,10 +7,15 @@ window.CCS_CONFIG = {
   className: "Health Card Studio",
 
   // The class periods students can pick from.
-  periods: ["1", "2", "3", "4", "5", "6", "7", "8"],
+  periods: ["1", "2", "3", "4", "5"],
 
-  // Paste your Google Apps Script web app URL here (it ends in /exec).
-  // Leave it empty and everything still works: students download a
-  // turn-in file and you drop those files into teacher.html.
+  // Your Cloudflare Worker URL (e.g. https://health-card-studio.NAME.workers.dev).
+  // This is the recommended way to collect cards. See cloudflare/ in readme.md.
+  apiUrl: "",
+
+  // Or a Google Apps Script web app URL (ends in /exec). Used only if apiUrl is empty.
   sheetUrl: ""
+
+  // With both empty, everything still works: students download a turn-in
+  // file and you drop those files into teacher.html.
 };

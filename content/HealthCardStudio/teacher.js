@@ -3,7 +3,8 @@
 (() => {
   'use strict';
   const CFG = window.CCS_CONFIG || {};
-  const URL_ = (CFG.sheetUrl || '').trim();
+  const API = (CFG.apiUrl || '').trim().replace(/\/+$/, '');   // Cloudflare Worker
+  const URL_ = API || (CFG.sheetUrl || '').trim();
   const STORE_KEY = 'ccs.teacher.key';
   const STORE_FILES = 'ccs.teacher.files.v1';
   const STORE_LOCALFB = 'ccs.teacher.localFeedback.v1';
@@ -29,8 +30,8 @@
 
   // ---------- Setup ----------
   $('tSource').textContent = URL_
-    ? `Connected to the class Google Sheet. Enter your teacher key to load turned-in cards.`
-    : `No Google Sheet connected yet (see readme.md). Drop students’ turn-in files below to see their cards.`;
+    ? `Connected to the class ${API ? 'turn-in server' : 'Google Sheet'}. Enter your teacher key to load turned-in cards.`
+    : `No turn-in server connected yet (see readme.md). Drop students’ turn-in files below to see their cards.`;
   if (!URL_) $('tKeyForm').hidden = true;
   $('tPeriod').add(new Option('All', ''));
   (CFG.periods || []).forEach(p => $('tPeriod').add(new Option(`Period ${p}`, p)));
@@ -67,10 +68,12 @@
     if (!teacherKey) { msg($('tMsg'), 'Type your teacher key to load the class.'); return; }
     msg($('tMsg'), 'Loading…');
     try {
-      const r = await fetch(`${URL_}?action=all&key=${encodeURIComponent(teacherKey)}`);
+      const r = API
+        ? await fetch(`${API}/cards`, { headers: { Authorization: `Bearer ${teacherKey}` } })
+        : await fetch(`${URL_}?action=all&key=${encodeURIComponent(teacherKey)}`);
       const j = await r.json();
       if (!j.ok) {
-        msg($('tMsg'), j.error === 'bad_key' ? 'That key doesn’t match. Check TEACHER_KEY in your Apps Script (and that you changed it from the default).' : 'The sheet returned an error.', 'err');
+        msg($('tMsg'), j.error === 'bad_key' ? `That key doesn’t match the TEACHER_KEY ${API ? 'secret on your Cloudflare Worker' : 'in your Apps Script (and it must not be the default)'}.` : 'The server returned an error.', 'err');
         return;
       }
       sheetCards = (j.cards || []).filter(c => THUMB_RE.test(c.thumb));
@@ -78,7 +81,7 @@
       msg($('tMsg'), `Loaded ${sheetCards.length} card${sheetCards.length === 1 ? '' : 's'} · ${new Date().toLocaleTimeString()}`, 'ok');
       draw();
     } catch {
-      msg($('tMsg'), 'Couldn’t reach the Google Sheet. Check the sheetUrl in config.js and that the web app is deployed for “Anyone”.', 'err');
+      msg($('tMsg'), (API ? 'Couldn’t reach the Cloudflare Worker. Check apiUrl in config.js.' : 'Couldn’t reach the Google Sheet. Check the sheetUrl in config.js and that the web app is deployed for “Anyone”.'), 'err');
     }
   }
 
@@ -145,6 +148,13 @@
   $('tDlg').addEventListener('click', e => { if (e.target === $('tDlg')) $('tDlg').close(); });
 
   async function postTeacher(body) {
+    if (API) {
+      const id = encodeURIComponent(body.id);
+      const r = body.action === 'delete'
+        ? await fetch(`${API}/cards/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${teacherKey}` } })
+        : await fetch(`${API}/cards/${id}/feedback`, { method: 'POST', headers: { Authorization: `Bearer ${teacherKey}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ feedback: body.feedback, starred: body.starred }) });
+      return r.json();
+    }
     const r = await fetch(URL_, { method: 'POST', body: JSON.stringify({ ...body, key: teacherKey }) });
     return r.json();
   }
@@ -161,7 +171,7 @@
       const j = await postTeacher({ action: 'feedback', id: c.id, feedback, starred });
       if (!j.ok) throw 0;
       Object.assign(sheetCards.find(x => x.id === c.id) || {}, { feedback, starred });
-      msg($('dMsg'), 'Saved to the class sheet.', 'ok'); draw();
+      msg($('dMsg'), 'Saved.', 'ok'); draw();
     } catch { msg($('dMsg'), 'Couldn’t save. Check your connection and key.', 'err'); }
   };
 

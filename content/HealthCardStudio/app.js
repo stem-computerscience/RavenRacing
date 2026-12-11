@@ -539,7 +539,8 @@
 
   // ---------- Turn in to teacher ----------
   const CFG = window.CCS_CONFIG || {};
-  const SHEET = (CFG.sheetUrl || '').trim();
+  const API = (CFG.apiUrl || '').trim().replace(/\/+$/, '');   // Cloudflare Worker
+  const SHEET = API || (CFG.sheetUrl || '').trim();               // any online turn-in
   const STORE_STUDENT = 'ccs.student.v1';
   const dlg = document.getElementById('turninDlg');
   const tiName = document.getElementById('tiName');
@@ -547,14 +548,15 @@
   const tiNote = document.getElementById('tiNote');
   const tiMsg = document.getElementById('tiMsg');
   const tiSend = document.getElementById('tiSend');
-  (CFG.periods || ['1', '2', '3', '4', '5', '6', '7', '8']).forEach(p => tiPeriod.add(new Option(`Period ${p}`, p)));
+  (CFG.periods || ['1', '2', '3', '4', '5']).forEach(p => tiPeriod.add(new Option(`Period ${p}`, p)));
   document.getElementById('turninHow').textContent = SHEET
     ? 'Your card goes straight to your teacher. You can turn in the same card again after changing it.'
     : 'This downloads a turn-in file. Upload that file to the assignment your teacher gave you.';
   tiSend.textContent = SHEET ? 'Turn in' : 'Download turn-in file';
 
-  // Small JPEG of the card that fits in one Google Sheets cell (50,000 characters max)
+  // Card image to send. Cloudflare takes the full-size card; a Google Sheets cell holds 50,000 characters max.
   function turninThumb() {
+    if (API) return canvas.toDataURL('image/jpeg', 0.88);
     for (const [w, h] of [[420, 588], [360, 504], [300, 420]]) {
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       c.getContext('2d').drawImage(canvas, 0, 0, w, h);
@@ -600,7 +602,7 @@
     tiSend.disabled = true; tiMsg.textContent = 'Sending…'; tiMsg.className = 'ti-msg';
     try {
       // text/plain keeps this a "simple" request, which Apps Script accepts from any site.
-      const r = await fetch(SHEET, { method: 'POST', body: JSON.stringify({ action: 'turnin', ...payload }) });
+      const r = await fetch(API ? `${API}/turnin` : SHEET, { method: 'POST', body: JSON.stringify({ action: 'turnin', ...payload }) });
       const j = await r.json();
       if (!j.ok) throw new Error(j.error || 'failed');
       dlg.close(); toast('Turned in! Your teacher can see your card ✔');

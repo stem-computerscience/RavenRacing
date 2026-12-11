@@ -54,11 +54,26 @@ Students click **Turn in to teacher**, type their name and period, and add an op
 
 If a student turns in the same card again, the new version replaces the old one. Changing the card keeps its feedback.
 
-### Without a Google Sheet (works now)
+### Cloudflare (recommended)
 
-If `sheetUrl` in `config.js` is empty, **Turn in** downloads a small `.json` file. Students upload it to your assignment. Drop those files onto the dashboard's "Add turn-in files" box. They and your feedback are kept in that browser only.
+The `cloudflare/` folder holds a small Worker plus a D1 database that collects cards. It's free on Cloudflare's free plan, needs no Google setup, and keeps the full-size card image.
 
-### Connect a Google Sheet (live turn-in, about 5 minutes)
+From the `cloudflare/` folder on a computer with Node.js:
+
+```bash
+npx wrangler login
+npx wrangler d1 create health-card-studio     # paste the database_id into wrangler.toml
+npx wrangler secret put TEACHER_KEY           # type your teacher key (6+ characters)
+npx wrangler deploy                           # prints https://health-card-studio.<you>.workers.dev
+```
+
+Paste that URL into `apiUrl` in `config.js`, then commit and push. The Worker creates its tables on first use. Only ravenracing.net (and localhost) may call it. Each computer can turn in up to 30 cards per 10 minutes.
+
+### Without a server (works now)
+
+If `apiUrl` and `sheetUrl` in `config.js` are both empty, **Turn in** downloads a small `.json` file. Students upload it to your assignment. Drop those files onto the dashboard's "Add turn-in files" box. They and your feedback are kept in that browser only.
+
+### Or: a Google Sheet (used only if `apiUrl` is empty)
 
 1. Create a new Google Sheet, e.g. "Health Card Studio Turn-ins".
 2. **Extensions → Apps Script.** Delete what's there and paste in all of `apps-script/Code.gs`.
