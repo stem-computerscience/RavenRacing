@@ -22,7 +22,7 @@ python3 -m http.server 8000
 
 ## Where it lives
 
-Hidden page on ravenracing.net at `/content/CardStudio/` (not linked from the menu). Source repo: stem-computerscience/pokemon_generator.
+Hidden page on ravenracing.net at `/content/HealthCardStudio/` (not linked from the menu). Source repo: stem-computerscience/pokemon_generator.
 
 ## Files
 
