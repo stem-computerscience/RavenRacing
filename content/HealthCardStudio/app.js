@@ -22,6 +22,7 @@
   const FONT = '"Trebuchet MS","Segoe UI",system-ui,sans-serif';
   const STORE_DRAFT = 'ccs.draft.v1';
   const STORE_GALLERY = 'ccs.gallery.v1';
+  const CARD_BRAND = (window.CCS_CONFIG && window.CCS_CONFIG.className) || 'Health Card Studio';
 
   // ---------- DOM ----------
   const form = document.getElementById('form');
@@ -389,7 +390,7 @@
     ctx.textAlign = 'left'; ctx.fillText(`Illus. ${s.illustrator || 'Unknown'}`, 48, 1022);
     ctx.textAlign = 'right'; ctx.fillText(`${s.number || ''}  ${RARITY[s.rarity] || ''}`, W - 48, 1022);
     ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.55)';
-    ctx.fillText('Critter Card Studio', W / 2, 1022);
+    ctx.fillText(CARD_BRAND, W / 2, 1022);
 
     scheduleDraftSave();
   }
@@ -447,6 +448,7 @@
 
   document.getElementById('resetBtn').onclick = async () => {
     if (!confirm('Start a new card? Your current card will be cleared (saved gallery cards are kept).')) return;
+    try { localStorage.removeItem('ccs.cardId'); } catch {}
     form.querySelectorAll('input[type=file]').forEach(f => f.value = '');
     await applyState(Object.fromEntries(
       [...form.elements].filter(e => e.name && e.type !== 'file').map(e => [e.name, e.type === 'checkbox' ? false : (e.tagName === 'SELECT' ? e.options[0]?.value : '')])
@@ -499,7 +501,7 @@
     g.forEach(card => {
       const el = document.createElement('div'); el.className = 'gallery-card';
       const img = new Image(); img.src = card.thumb; img.alt = card.state.name || 'Card'; img.title = 'Open in editor';
-      img.onclick = async () => { await applyState(card.state, card.images); document.getElementById('editor').scrollIntoView(); toast(`Loaded ${card.state.name || 'card'}`); };
+      img.onclick = async () => { try { localStorage.setItem('ccs.cardId', card.id); } catch {} await applyState(card.state, card.images); document.getElementById('editor').scrollIntoView(); toast(`Loaded ${card.state.name || 'card'}`); };
       const row = document.createElement('div'); row.className = 'row';
       const fav = document.createElement('button'); fav.className = 'fav' + (card.fav ? ' on' : ''); fav.textContent = card.fav ? '★' : '☆'; fav.title = 'Favorite';
       fav.onclick = () => { const all = getGallery(); const c = all.find(x => x.id === card.id); c.fav = !c.fav; setGallery(all); renderGallery(); };
@@ -534,6 +536,80 @@
     } catch { toast('That file is not a card export.'); }
     e.target.value = '';
   };
+
+  // ---------- Turn in to teacher ----------
+  const CFG = window.CCS_CONFIG || {};
+  const SHEET = (CFG.sheetUrl || '').trim();
+  const STORE_STUDENT = 'ccs.student.v1';
+  const dlg = document.getElementById('turninDlg');
+  const tiName = document.getElementById('tiName');
+  const tiPeriod = document.getElementById('tiPeriod');
+  const tiNote = document.getElementById('tiNote');
+  const tiMsg = document.getElementById('tiMsg');
+  const tiSend = document.getElementById('tiSend');
+  (CFG.periods || ['1', '2', '3', '4', '5', '6', '7', '8']).forEach(p => tiPeriod.add(new Option(`Period ${p}`, p)));
+  document.getElementById('turninHow').textContent = SHEET
+    ? 'Your card goes straight to your teacher. You can turn in the same card again after changing it.'
+    : 'This downloads a turn-in file. Upload that file to the assignment your teacher gave you.';
+  tiSend.textContent = SHEET ? 'Turn in' : 'Download turn-in file';
+
+  // Small JPEG of the card that fits in one Google Sheets cell (50,000 characters max)
+  function turninThumb() {
+    for (const [w, h] of [[420, 588], [360, 504], [300, 420]]) {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(canvas, 0, 0, w, h);
+      for (let q = 0.82; q >= 0.4; q -= 0.08) {
+        const url = c.toDataURL('image/jpeg', q);
+        if (url.length < 45000) return url;
+      }
+    }
+    return null;
+  }
+  // Each card in the editor keeps an id, so turning it in again replaces the old copy
+  function cardId() {
+    let id; try { id = localStorage.getItem('ccs.cardId'); } catch {}
+    if (!id) { id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); try { localStorage.setItem('ccs.cardId', id); } catch {} }
+    return id;
+  }
+
+  document.getElementById('turninBtn').onclick = () => {
+    let st = {}; try { st = JSON.parse(localStorage.getItem(STORE_STUDENT)) || {}; } catch {}
+    tiName.value = st.name || ''; if (st.period) tiPeriod.value = st.period;
+    tiNote.value = ''; tiMsg.textContent = ''; tiMsg.className = 'ti-msg'; tiSend.disabled = false;
+    dlg.showModal(); (st.name ? tiNote : tiName).focus();
+  };
+  document.getElementById('tiCancel').onclick = () => dlg.close();
+  document.getElementById('turninForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = tiName.value.trim();
+    if (name.length < 2) { tiMsg.textContent = 'Type your name so your teacher knows whose card it is.'; tiMsg.className = 'ti-msg err'; tiName.focus(); return; }
+    try { localStorage.setItem(STORE_STUDENT, JSON.stringify({ name, period: tiPeriod.value })); } catch {}
+    const thumbUrl = turninThumb();
+    const payload = {
+      app: 'HealthCardStudio', id: cardId(), name, period: tiPeriod.value, note: tiNote.value.trim(),
+      card: readForm(), thumb: thumbUrl, submitted: new Date().toISOString(),
+    };
+    if (!SHEET) {
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `turnin-${name.replace(/[^A-Za-z0-9]+/g, '-')}-${slug()}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      dlg.close(); toast('Turn-in file downloaded – upload it to your assignment.');
+      return;
+    }
+    tiSend.disabled = true; tiMsg.textContent = 'Sending…'; tiMsg.className = 'ti-msg';
+    try {
+      // text/plain keeps this a "simple" request, which Apps Script accepts from any site.
+      const r = await fetch(SHEET, { method: 'POST', body: JSON.stringify({ action: 'turnin', ...payload }) });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'failed');
+      dlg.close(); toast('Turned in! Your teacher can see your card ✔');
+    } catch {
+      tiSend.disabled = false;
+      tiMsg.textContent = 'Could not reach your teacher’s list. Check your internet and try again, or click “Download PNG” and hand that in.';
+      tiMsg.className = 'ti-msg err';
+    }
+  });
 
   // ---------- Toast ----------
   let toastTimer;

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health Card Studio – Teacher Dashboard</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="teacher.css">
+</head>
+<body class="teacher">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <span class="logo"><span class="logo-mark">◆</span><span>Health Card <b>Studio</b></span></span>
+      <nav><span class="t-role">Teacher dashboard</span></nav>
+    </div>
+  </header>
+
+  <main class="wrap t-main">
+    <section class="panel t-connect">
+      <div>
+        <h1>Class cards</h1>
+        <p id="tSource" class="hint"></p>
+      </div>
+      <form id="tKeyForm" class="t-key" autocomplete="off">
+        <label>Teacher key
+          <input id="tKey" type="password" placeholder="The key from your Apps Script">
+        </label>
+        <button class="btn primary" type="submit">Load class</button>
+      </form>
+      <p class="t-msg" id="tMsg" role="status"></p>
+    </section>
+
+    <section class="t-tiles" id="tTiles"></section>
+
+    <section class="panel">
+      <div class="t-controls">
+        <label>Period <select id="tPeriod"></select></label>
+        <label>Type <select id="tType"></select></label>
+        <label>Sort
+          <select id="tSort">
+            <option value="new">Newest first</option>
+            <option value="name">Student name</option>
+            <option value="period">Period</option>
+            <option value="card">Card name</option>
+          </select>
+        </label>
+        <label class="t-search">Search <input id="tSearch" placeholder="Student or card name"></label>
+        <label class="check"><input type="checkbox" id="tStarred"> Starred only</label>
+        <label class="check"><input type="checkbox" id="tNoFeedback"> Needs feedback</label>
+      </div>
+      <div class="t-buttons">
+        <button class="btn" id="tRefresh" type="button">↻ Refresh</button>
+        <button class="btn" id="tCsv" type="button">Export CSV</button>
+        <button class="btn" id="tPrint" type="button">🖨 Print shown cards</button>
+        <span class="hint" id="tCount"></span>
+      </div>
+      <div class="t-grid" id="tGrid"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Add turn-in files</h2>
+      <p class="hint">Students without the class sheet press <b>Turn in to teacher</b> and get a <code>.json</code> file. Drop those files here, or choose several at once. They are kept in this browser.</p>
+      <label class="t-drop" id="tDrop">
+        <input type="file" id="tFiles" accept=".json,application/json" multiple>
+        <span>Drop turn-in files here or click to choose</span>
+      </label>
+      <div class="t-buttons">
+        <button class="btn" id="tClearFiles" type="button">Remove added files</button>
+        <span class="t-msg" id="tFileMsg" role="status"></span>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="tDlg" class="dlg t-dlg">
+    <div class="t-dlg-body">
+      <img id="dImg" alt="">
+      <div class="t-dlg-info">
+        <button class="t-close" id="dClose" type="button" aria-label="Close">✕</button>
+        <h3 id="dTitle"></h3>
+        <p class="hint" id="dMeta"></p>
+        <div id="dNote" class="t-note"></div>
+        <dl id="dDetails" class="t-details"></dl>
+        <label>Feedback
+          <textarea id="dFeedback" rows="3" maxlength="500" placeholder="Comments or a score for this card"></textarea>
+        </label>
+        <label class="check"><input type="checkbox" id="dStar"> ★ Star this card</label>
+        <p class="t-msg" id="dMsg" role="status"></p>
+        <div class="dlg-actions">
+          <button class="btn" id="dDelete" type="button">🗑 Delete</button>
+          <button class="btn" id="dDownload" type="button">⬇ Image</button>
+          <button class="btn primary" id="dSave" type="button">Save feedback</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="config.js"></script>
+  <script src="teacher.js"></script>
+</body>
+</html>

@@ -95,3 +95,13 @@ textarea { resize: vertical; }
   .span2 { grid-column: auto; }
   .cost { flex-wrap: wrap; }
 }
+
+/* Turn in */
+.btn.turnin { background: #1f2230; color: #fff; border-color: #1f2230; margin-bottom: 8px; }
+.dlg { border: 0; border-radius: 16px; padding: 22px 24px; width: min(420px, 92vw); box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+.dlg::backdrop { background: rgba(31,34,48,.55); }
+.dlg h3 { margin: 0 0 6px; }
+.dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.ti-msg { min-height: 1.2em; font-size: .9rem; margin: 4px 0; }
+.ti-msg.err { color: #b3141b; }
+.ti-msg.ok { color: #22652a; }

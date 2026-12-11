@@ -1,4 +1,4 @@
-# Critter Card Studio
+# Health Card Studio
 
 A browser-based trading-card maker for **original creatures**. It works like MyPokeCard, with its own card design and types.
 
@@ -40,3 +40,33 @@ Hidden page on ravenracing.net at `/content/HealthCardStudio/` (not linked from 
 - Translations
 
 All creatures, types and artwork here are original. Please don't put real people on cards without their permission.
+
+## Teacher dashboard (hidden)
+
+`teacher.html` in this folder (https://ravenracing.net/content/HealthCardStudio/teacher.html). It isn't linked from anywhere and is marked `noindex`.
+
+Students click **Turn in to teacher**, type their name and period, and add an optional note. On the dashboard you can:
+
+- see counts (cards turned in, students, last 7 days, cards needing feedback)
+- filter by period, creature type, starred or needs-feedback, and search by student or card name
+- open any card to see all of its details, write feedback, star it, download the image, or delete it
+- export a CSV for your gradebook and print the shown cards at real card size
+
+If a student turns in the same card again, the new version replaces the old one. Changing the card keeps its feedback.
+
+### Without a Google Sheet (works now)
+
+If `sheetUrl` in `config.js` is empty, **Turn in** downloads a small `.json` file. Students upload it to your assignment. Drop those files onto the dashboard's "Add turn-in files" box. They and your feedback are kept in that browser only.
+
+### Connect a Google Sheet (live turn-in, about 5 minutes)
+
+1. Create a new Google Sheet, e.g. "Health Card Studio Turn-ins".
+2. **Extensions → Apps Script.** Delete what's there and paste in all of `apps-script/Code.gs`.
+3. Change `const TEACHER_KEY = '...'` to a secret only you know. Save.
+4. **Deploy → New deployment →** gear → **Web app**. *Execute as:* **Me**, *Who has access:* **Anyone**. Deploy and approve (choose *Advanced → Go to project* at Google's warning).
+5. Copy the **Web app URL** (ends in `/exec`) into `sheetUrl` in `config.js`. Commit and push.
+6. Open `teacher.html`, enter your key, and click **Load class**.
+
+If you edit `Code.gs` later, use **Deploy → Manage deployments → Edit → New version** so the URL stays the same.
+
+**What's stored:** the name as typed, period, optional note, the card's text fields, a small JPEG of the card (under 50 KB so it fits in one cell), the time, and your feedback and star. Only the teacher key can read the cards. Anyone with the web app URL could send a card in, so treat it like an assignment drop box, not a gradebook of record.

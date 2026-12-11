@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Critter Card Studio – Build your own creature cards</title>
+  <title>Health Card Studio – Build your own creature cards</title>
   <meta name="description" content="Design your own trading cards for original creatures. Live preview, PNG download, printing and a personal gallery.">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -12,7 +12,7 @@
     <div class="wrap header-inner">
       <a class="logo" href="#editor">
         <span class="logo-mark">◆</span>
-        <span>Critter Card <b>Studio</b></span>
+        <span>Health Card <b>Studio</b></span>
       </a>
       <nav>
         <a href="#editor">Create</a>
@@ -40,6 +40,7 @@
             <button id="printBtn" class="btn" type="button">🖨 Print</button>
             <button id="saveBtn" class="btn" type="button">★ Save</button>
           </div>
+          <button id="turninBtn" class="btn turnin full" type="button">📤 Turn in to teacher</button>
           <button id="randomBtn" class="btn ghost full" type="button">🎲 Surprise me</button>
         </div>
       </div>
@@ -238,7 +239,29 @@
     </div>
   </footer>
 
+  <dialog id="turninDlg" class="dlg">
+    <form method="dialog" id="turninForm">
+      <h3>Turn in this card</h3>
+      <p class="hint" id="turninHow"></p>
+      <label>Your name (first name + last initial)
+        <input id="tiName" maxlength="40" required placeholder="Maya R.">
+      </label>
+      <label>Class period
+        <select id="tiPeriod"></select>
+      </label>
+      <label>Note to your teacher <span class="opt">(optional)</span>
+        <textarea id="tiNote" rows="2" maxlength="200" placeholder="What health topic does your card show?"></textarea>
+      </label>
+      <p class="ti-msg" id="tiMsg" role="status"></p>
+      <div class="dlg-actions">
+        <button class="btn" value="cancel" type="button" id="tiCancel">Cancel</button>
+        <button class="btn primary" id="tiSend" type="submit">Turn in</button>
+      </div>
+    </form>
+  </dialog>
+
   <div id="toast" class="toast" role="status"></div>
+  <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
