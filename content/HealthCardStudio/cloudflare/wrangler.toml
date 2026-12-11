@@ -2,12 +2,12 @@ name = "health-card-studio"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 
-# Create the database once with:  npx wrangler d1 create health-card-studio
-# then paste the database_id it prints below.
+# Database created 2026-12-10 (health-card-studio, ENAM).
+
 [[d1_databases]]
 binding = "DB"
 database_name = "health-card-studio"
-database_id = "PASTE-DATABASE-ID-HERE"
+database_id = "43433cf8-78bc-4952-95a9-0aa2839903a7"
 
 # Set the teacher key (it is never stored in this repo):
 #   npx wrangler secret put TEACHER_KEY
