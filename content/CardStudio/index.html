@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Critter Card Studio – Build your own creature cards</title>
+  <meta name="description" content="Design your own trading cards for original creatures. Live preview, PNG download, printing and a personal gallery.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="#editor">
+        <span class="logo-mark">◆</span>
+        <span>Critter Card <b>Studio</b></span>
+      </a>
+      <nav>
+        <a href="#editor">Create</a>
+        <a href="#print">How to print</a>
+        <a href="#gallery">Gallery</a>
+        <button id="resetBtn" class="link-btn" type="button">Reset</button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <h1>Build your own creature cards</h1>
+      <p>Invent a creature, give it attacks, and get a print-ready card. The preview updates as you type.</p>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <section id="editor" class="editor">
+      <div class="preview-col">
+        <div class="preview-sticky">
+          <canvas id="card" width="750" height="1050" aria-label="Card preview"></canvas>
+          <div class="preview-actions">
+            <button id="downloadBtn" class="btn primary" type="button">⬇ PNG</button>
+            <button id="printBtn" class="btn" type="button">🖨 Print</button>
+            <button id="saveBtn" class="btn" type="button">★ Save</button>
+          </div>
+          <button id="randomBtn" class="btn ghost full" type="button">🎲 Surprise me</button>
+        </div>
+      </div>
+
+      <form id="form" class="form-col" autocomplete="off">
+        <fieldset>
+          <legend>Basics</legend>
+          <div class="grid2">
+            <label>Name*
+              <input name="name" maxlength="22" value="Emberpup">
+            </label>
+            <label>Type*
+              <select name="type" data-types></select>
+            </label>
+            <label>Hit points*
+              <select name="hp" id="hpSelect"></select>
+            </label>
+            <label>Stage*
+              <select name="stage">
+                <option value="basic">Basic</option>
+                <option value="stage1">Stage 1</option>
+                <option value="stage2">Stage 2</option>
+              </select>
+            </label>
+          </div>
+          <div class="evo-only grid2">
+            <label>Evolves from
+              <input name="evolvesFrom" maxlength="22" placeholder="e.g. Sparkit">
+            </label>
+            <label>Previous form image
+              <input type="file" name="evoImage" accept="image/*">
+            </label>
+          </div>
+          <label class="check"><input type="checkbox" name="legend"> Legend card (holo shine + special rule)</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Artwork</legend>
+          <label>Creature image
+            <input type="file" name="image" accept="image/*">
+          </label>
+          <p class="hint">Any picture works – a drawing, a photo of a clay model, a pet. Use the sliders to frame it. No image? You get a placeholder critter.</p>
+          <div class="grid3">
+            <label>Zoom <input type="range" name="zoom" min="1" max="3" step="0.01" value="1"></label>
+            <label>Left / right <input type="range" name="panX" min="-1" max="1" step="0.01" value="0"></label>
+            <label>Up / down <input type="range" name="panY" min="-1" max="1" step="0.01" value="0"></label>
+          </div>
+          <div class="grid2">
+            <label>Illustrator
+              <input name="illustrator" maxlength="30" value="You">
+            </label>
+            <label>Species line
+              <input name="species" maxlength="40" value="Puppy Critter · Ht 1'4&quot; · Wt 12 lbs">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Ability <span class="opt">(optional)</span></legend>
+          <div class="grid2">
+            <label>Ability name
+              <input name="abilityName" maxlength="26" placeholder="e.g. Warm Welcome">
+            </label>
+          </div>
+          <label>Ability text
+            <textarea name="abilityText" rows="2" maxlength="160" placeholder="Once during your turn, you may…"></textarea>
+          </label>
+        </fieldset>
+
+        <fieldset class="attack" data-n="1">
+          <legend>Attack 1</legend>
+          <div class="grid3">
+            <label class="span2">Name
+              <input name="atk1Name" maxlength="24" value="Nibble">
+            </label>
+            <label>Damage
+              <input name="atk1Dmg" maxlength="5" value="20" list="dmgList">
+            </label>
+          </div>
+          <div class="cost">
+            <span>Cost</span>
+            <select name="atk1Cost1" data-types data-blank></select>
+            <select name="atk1Cost2" data-types data-blank></select>
+            <select name="atk1Cost3" data-types data-blank></select>
+            <select name="atk1Cost4" data-types data-blank></select>
+          </div>
+          <label>Effect text
+            <textarea name="atk1Text" rows="2" maxlength="160"></textarea>
+          </label>
+        </fieldset>
+
+        <fieldset class="attack" data-n="2">
+          <legend>Attack 2 <span class="opt">(optional)</span></legend>
+          <div class="grid3">
+            <label class="span2">Name
+              <input name="atk2Name" maxlength="24" value="Cinder Bark">
+            </label>
+            <label>Damage
+              <input name="atk2Dmg" maxlength="5" value="60+" list="dmgList">
+            </label>
+          </div>
+          <div class="cost">
+            <span>Cost</span>
+            <select name="atk2Cost1" data-types data-blank></select>
+            <select name="atk2Cost2" data-types data-blank></select>
+            <select name="atk2Cost3" data-types data-blank></select>
+            <select name="atk2Cost4" data-types data-blank></select>
+          </div>
+          <label>Effect text
+            <textarea name="atk2Text" rows="2" maxlength="160">Flip a coin. If heads, this attack does 30 more damage.</textarea>
+          </label>
+        </fieldset>
+        <datalist id="dmgList">
+          <option value="10"><option value="20"><option value="30"><option value="40"><option value="50">
+          <option value="60"><option value="80"><option value="100"><option value="120"><option value="150">
+          <option value="200"><option value="10+"><option value="20×"><option value="30+">
+        </datalist>
+
+        <fieldset>
+          <legend>Weakness, resistance, retreat</legend>
+          <div class="grid3">
+            <label>Weakness
+              <select name="weakType" data-types data-blank></select>
+            </label>
+            <label>Weakness value
+              <select name="weakVal">
+                <option>×2</option><option>+10</option><option>+20</option><option>+30</option><option>+40</option>
+              </select>
+            </label>
+            <label>Retreat cost*
+              <select name="retreat">
+                <option>0</option><option selected>1</option><option>2</option><option>3</option><option>4</option>
+              </select>
+            </label>
+            <label>Resistance
+              <select name="resType" data-types data-blank></select>
+            </label>
+            <label>Resistance value
+              <select name="resVal">
+                <option>-10</option><option selected>-20</option><option>-30</option><option>-40</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Finishing touches</legend>
+          <label>Flavor text
+            <textarea name="flavor" rows="2" maxlength="140">Its tail glows brighter when it is happy. It loves warm laps.</textarea>
+          </label>
+          <div class="grid3">
+            <label>Card number
+              <input name="number" maxlength="9" value="001/150">
+            </label>
+            <label>Rarity
+              <select name="rarity">
+                <option value="common">● Common</option>
+                <option value="uncommon">◆ Uncommon</option>
+                <option value="rare">★ Rare</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+
+    <section id="print" class="panel">
+      <h2>How to print your card</h2>
+      <ol class="steps">
+        <li><b>Click “Print card”.</b> It opens a page sized so the card prints at real trading-card size (63 × 88 mm, 2.5 × 3.5 in).</li>
+        <li><b>Set scale to 100%.</b> In the print dialog turn off “Fit to page” so the size stays exact.</li>
+        <li><b>Use thick paper</b> (card stock), or glue the print onto an old card for a sturdy result.</li>
+        <li><b>Cut along the edge.</b> Rounded corners? A corner punch or careful scissors does the trick.</li>
+      </ol>
+      <p class="hint">Want a full sheet? Save several cards to the gallery, then use “Print sheet” there – up to 9 cards per page.</p>
+    </section>
+
+    <section id="gallery" class="panel">
+      <div class="gallery-head">
+        <h2>Your gallery</h2>
+        <div>
+          <button id="printSheetBtn" class="btn" type="button">🖨 Print sheet</button>
+          <button id="exportBtn" class="btn" type="button">Export</button>
+          <label class="btn file-btn">Import<input type="file" id="importFile" accept="application/json"></label>
+        </div>
+      </div>
+      <p class="hint">Cards are stored in this browser only. Use Export to back them up or share them with a friend.</p>
+      <div id="galleryGrid" class="gallery-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Critter Card Studio is a fan-made card designer for original creatures. All cards are made in your browser – nothing is uploaded.</p>
+      <p>Please don't make cards of real people without permission, and keep it kind.</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
