@@ -11,7 +11,7 @@ window.CCS_CONFIG = {
 
   // Your Cloudflare Worker URL (e.g. https://health-card-studio.NAME.workers.dev).
   // This is the recommended way to collect cards. See cloudflare/ in readme.md.
-  apiUrl: "",
+  apiUrl: "https://health-card-studio.tracy-robbins.workers.dev",
 
   // Or a Google Apps Script web app URL (ends in /exec). Used only if apiUrl is empty.
   sheetUrl: ""
