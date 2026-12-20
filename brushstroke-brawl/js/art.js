@@ -329,7 +329,7 @@ const HEAD = {
 };
 
 /* pose: idle walk jump crouch punch kick special block hit ko win super */
-function drawFighter(c, d, x, y, face, pose, t, s = 1, o = {}) {
+function drawFighterVector(c, d, x, y, face, pose, t, s = 1, o = {}) {
   c.save(); c.translate(x, y); c.scale(face * s, s);
   if (d.shadow && 'filter' in c) c.filter = 'grayscale(1) brightness(0.6) contrast(1.3)';
   if (pose === 'ko') { const k = o.k ?? 1; c.translate(0, -14 * k); c.rotate(-Math.PI / 2 * k); }
@@ -353,7 +353,12 @@ function drawFighter(c, d, x, y, face, pose, t, s = 1, o = {}) {
     case 'win': case 'super': hF = [20, -170]; eF = [18, -140]; hB = [-16, -166]; eB = [-14, -138]; break;
     case 'walk': { const w = Math.sin(t * 0.28) * 10; hF = [18 - w, -76]; hB = [-6 + w, -78]; break; }
   }
-  if (pose === 'hit') c.rotate(-0.12);
+  if (o.p != null && o.p < 1) {   // in-between frames for sprite animation
+    const L = (a, b) => [b[0] + (a[0] - b[0]) * o.p, b[1] + (a[1] - b[1]) * o.p];
+    hF = L(hF, [22, -76 + cr]); eF = L(eF, [14, -88 + cr]); hB = L(hB, [-8, -78 + cr]); eB = L(eB, [-6, -90 + cr]);
+    fF = L(fF, [16, 0]); fB = L(fB, [-12, 0]);
+  }
+  if (pose === 'hit') c.rotate(-0.12 * (o.p ?? 1));
   if (d.id === 'dali') { c.fillStyle = '#4a1d50'; c.strokeStyle = OUT; c.lineWidth = 3; c.beginPath(); c.moveTo(-12, sh[1]); c.lineTo(-44 + Math.sin(t * 0.15) * 6, -14 + cr); c.lineTo(4, hip[1] + 16); c.closePath(); c.fill(); c.stroke(); }
   limb(c, [sh, eB, hB], shade(d.col, 0.78), 9);
   limb(c, [hip, knee(hip, fB, bB), fB], shade(d.pants, 0.78), 11);

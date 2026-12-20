@@ -462,7 +462,7 @@ SCREENS.fight = {
     const order = [...G.f].sort((p, q) => (q.st === 'ko') - (p.st === 'ko') || (p.mv ? 1 : 0) - (q.mv ? 1 : 0));
     for (const f of order) {
       if (f.def.shadow) { ctx.globalAlpha = 0.35 + 0.1 * Math.sin(frame * 0.1); ctx.fillStyle = '#5a3a7a'; ctx.beginPath(); ctx.ellipse(f.x, f.y - 70, 46, 96, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
-      drawFighter(ctx, f.def, f.x, f.y, f.face, poseOf(f), frame, 1, { k: Math.min(1, f.st_t / 20) });
+      const pose = poseOf(f); drawFighter(ctx, f.def, f.x, f.y, f.face, pose, frame, 1, { k: Math.min(1, f.st_t / 20), f: animFrame(f, pose) });
       if (f.slow > 0) drawClock(ctx, f.x, f.y - 182, 0.55, 0.6);
       if (f.superT > 0) { ctx.strokeStyle = f.def.paints[frame % f.def.paints.length]; ctx.lineWidth = 4; ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.ellipse(f.x, f.y - 70, 50 + Math.sin(frame * 0.4) * 6, 90, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
     }
@@ -486,6 +486,15 @@ SCREENS.fight = {
     else button(W / 2 - 22, 496, 44, 34, 'II', () => { G.pause = true; G.mi = 0; }, false, 20);
   }
 };
+function animFrame(f, pose) {
+  const m = f.mv;
+  if ((pose === 'punch' || pose === 'kick') && m) return f.st_t < m.start ? 0 : f.st_t < m.start + m.active ? 1 : 2;
+  if (pose === 'special') return f.st_t < 6 ? 0 : f.st_t < 14 ? 1 : 2;
+  if (pose === 'jump') return f.vy < 0 ? 0 : 1;
+  if (pose === 'hit') return f.hitstun > 8 ? 0 : 1;
+  if (pose === 'walk') return Math.floor(Math.abs(f.x) / 12) % 6;
+  return undefined;
+}
 function poseOf(f) {
   const o = other(f);
   if (f.st === 'ko') return 'ko'; if (f.superT > 0) return 'super'; if (f.hitstun > 0) return 'hit';
@@ -660,6 +669,7 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 setupTouch();
+loadSprites();
 Music.play('menu');
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ sel: G.sel, mode: G.mode, players: G.players }));

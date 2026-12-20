@@ -52,6 +52,9 @@ Music, sound effects, controls (simple or classic), computer difficulty, round t
 | `js/store.js` | Settings and high scores |
 | `js/audio.js` | Sound effects and the chiptune music sequencer |
 | `js/art.js` | Paintings, fighter drawing and the nine stages |
+| `js/sprites.js` | Sprite sheet layout, loading and drawing |
+| `sprites/*.png` | One sprite sheet per artist |
+| `tools/sprite-maker.html` | Redraws the sprite sheets from the code |
 | `js/input.js` | Keyboard, gamepad and touch input |
 | `js/game.js` | Fight logic, computer opponent, screens and main loop |
 
@@ -60,3 +63,29 @@ Music, sound effects, controls (simple or classic), computer difficulty, round t
 1. Add an entry to `ROSTER` in `js/data.js` (and remove one `LOCKED` slot).
 2. Add a painting function to `PAINT`, plus `TORSO` and `FEAT` drawing functions, in `js/art.js`.
 3. Add `SPECIAL` and `SUPER` functions in `js/game.js`.
+
+## Sprites
+
+Each artist has a sprite sheet in `sprites/<id>.png` (for example `sprites/vangogh.png`).
+Every cell is 240 x 236 game pixels, saved at 2x (480 x 472 image pixels). Rows are animations and columns are frames:
+
+| Row | Animation | Frames |
+| --- | --- | --- |
+| 1 | idle | 4 |
+| 2 | walk | 6 |
+| 3 | jump | 2 |
+| 4 | crouch | 1 |
+| 5 | punch | 3 (wind-up, hit, recover) |
+| 6 | kick | 3 |
+| 7 | special | 3 |
+| 8 | block | 1 |
+| 9 | hit | 2 |
+| 10 | ko | 3 |
+| 11 | win | 4 |
+| 12 | super | 2 |
+
+To change how an artist looks, open their sheet in any art program (Piskel, Photopea, Procreate, Aseprite),
+paint over the frames, keep the transparent background and keep each frame inside its cell with the feet in the same place, then save it with the same name.
+If a sheet is deleted, the game falls back to drawing that artist in code.
+
+To rebuild the sheets after changing the drawing code in `js/art.js`, open `tools/sprite-maker.html` in a browser and download the new PNGs into `sprites/`.

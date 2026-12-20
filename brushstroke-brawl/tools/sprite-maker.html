@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Brushstroke Brawl sprite maker</title>
+<style>
+body{margin:0;background:#2a0c15;color:#f7efe0;font:600 16px/1.5 system-ui,sans-serif;padding:16px}
+h1{margin:0 0 8px;color:#d8b04f}
+p{max-width:70ch}
+.sheet{background:#3a1822;border-radius:10px;padding:12px;margin:16px 0}
+.sheet canvas{max-width:100%;height:auto;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/20px 20px;display:block}
+a.btn{display:inline-block;background:#d8b04f;color:#2a0c15;border-radius:20px;padding:10px 18px;margin:8px 8px 0 0;text-decoration:none;font-weight:800}
+code{background:#4a2030;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<h1>Sprite maker</h1>
+<p>This page draws every artist's sprite sheet from the code in <code>js/art.js</code>. Download a sheet and save it as <code>sprites/&lt;id&gt;.png</code>.
+Rows are animations (idle, walk, jump, crouch, punch, kick, special, block, hit, ko, win, super) and columns are frames.
+You can repaint a sheet in any art program, as long as every frame stays in its grid cell and the feet stay at the same spot.</p>
+<div id="out"></div>
+<script src="../js/data.js"></script>
+<script src="../js/art.js"></script>
+<script src="../js/sprites.js"></script>
+<script>
+{
+  const out = document.getElementById('out');
+  const make = () => {
+    out.textContent = '';
+    for (const d of ROSTER) {
+      const sheet = renderSheet(d), box = document.createElement('div'), h = document.createElement('h2'), a = document.createElement('a');
+      box.className = 'sheet'; h.textContent = d.name + ' (' + d.id + '.png)';
+      sheet.id = 'sheet-' + d.id;
+      a.className = 'btn'; a.textContent = 'Download ' + d.id + '.png'; a.download = d.id + '.png'; a.href = sheet.toDataURL('image/png');
+      box.append(h, sheet, a); out.append(box);
+    }
+  };
+  document.fonts.ready.then(make);
+}
+</script>
+</body>
+</html>
