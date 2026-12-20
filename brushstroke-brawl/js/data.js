@@ -4,7 +4,7 @@
 const ROSTER = [
   {
     id: 'vangogh', name: 'Vincent van Gogh', short: 'Van Gogh', style: 'Post-Impressionism',
-    col: '#2f5fb3', pants: '#2b3550', skin: '#f1c9a0',
+    col: '#4a6a34', pants: '#2b3550', skin: '#f3c9a6',
     special: 'Starry Swirl', sup: 'The Starry Night', speed: 4.3, cd: 50,
     paints: ['#f4d03f', '#2a5caa', '#5b8fd6', '#eef2ff'],
     about: 'Throws spinning star swirls that wobble through the air.',

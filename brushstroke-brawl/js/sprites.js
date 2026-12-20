@@ -88,6 +88,6 @@ function drawFighter(c, d, x, y, face, pose, t, s = 1, o = {}) {
   const S = SPR.scale;
   c.save(); c.translate(x, y); c.scale(face * s, s);
   c.drawImage(sheet, f * SPR.cw * S, a.row * SPR.ch * S, SPR.cw * S, SPR.ch * S, -a.ax, -a.ay, SPR.cw, SPR.ch);
-  if (d.shadow) { c.fillStyle = '#e03a3a'; c.beginPath(); c.arc(15, -138, 1.8, 0, 7); c.arc(26.5, -138.5, 1.6, 0, 7); c.fill(); }
+  if (d.shadow) { c.fillStyle = '#e03a3a'; c.beginPath(); c.arc(16.6, -146, 2, 0, 7); c.arc(31, -146.5, 1.8, 0, 7); c.fill(); }
   c.restore();
 }
