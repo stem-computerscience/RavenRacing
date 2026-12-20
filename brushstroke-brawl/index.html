@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Brushstroke Brawl</title>
+<meta name="claude:search" content="A 2D side-view fighting game in the browser where famous painters battle using attacks drawn in their own art styles. Pick Van Gogh, Picasso, Frida Kahlo, Monet, Pollock or Dalí and play Arcade, Story or Versus against the computer or a friend, on stages like the Louvre, Giverny and the Café Terrace. Cartoon fighters, chiptune music, super moves that turn the stage into each artist's painting, artist fact cards and a high score table. A school-friendly arcade brawler with paint splats instead of blood.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Brushstroke Brawl</h1>
+  <p>Famous painters fight with attacks in their own art styles.</p>
+  <button id="fs" type="button">Full screen</button>
+</header>
+<main>
+  <div id="frame">
+    <canvas id="c" tabindex="0" aria-label="Brushstroke Brawl game screen"></canvas>
+    <div id="touch" hidden>
+      <div class="dpad">
+        <button data-k="KeyW" class="u" aria-label="Jump">▲</button>
+        <button data-k="KeyA" class="l" aria-label="Left">◀</button>
+        <button data-k="KeyD" class="r" aria-label="Right">▶</button>
+        <button data-k="KeyS" class="d" aria-label="Crouch">▼</button>
+      </div>
+      <div class="acts">
+        <button data-k="KeyF" class="p">Punch</button>
+        <button data-k="KeyG" class="k">Kick</button>
+        <button data-k="KeyH" class="s">Special</button>
+        <button data-k="KeyT" class="x">Super</button>
+      </div>
+    </div>
+  </div>
+  <section>
+    <div class="card"><h2>Player 1</h2><table>
+      <tr><td>Move and jump</td><td><kbd>A</kbd><kbd>D</kbd> <kbd>W</kbd></td></tr>
+      <tr><td>Crouch</td><td><kbd>S</kbd></td></tr>
+      <tr><td>Block</td><td>Hold away from your rival</td></tr>
+      <tr><td>Punch, kick</td><td><kbd>F</kbd> <kbd>G</kbd></td></tr>
+      <tr><td>Special</td><td><kbd>H</kbd>, or <kbd>S</kbd> then toward + <kbd>F</kbd></td></tr>
+      <tr><td>Super (full meter)</td><td><kbd>T</kbd></td></tr>
+    </table></div>
+    <div class="card"><h2>Player 2</h2><table>
+      <tr><td>Move and jump</td><td><kbd>←</kbd><kbd>→</kbd> <kbd>↑</kbd></td></tr>
+      <tr><td>Crouch</td><td><kbd>↓</kbd></td></tr>
+      <tr><td>Block</td><td>Hold away from your rival</td></tr>
+      <tr><td>Punch, kick</td><td><kbd>,</kbd> <kbd>.</kbd> or numpad <kbd>1</kbd> <kbd>2</kbd></td></tr>
+      <tr><td>Special</td><td><kbd>/</kbd> or numpad <kbd>3</kbd></td></tr>
+      <tr><td>Super (full meter)</td><td><kbd>'</kbd> or numpad <kbd>4</kbd></td></tr>
+    </table></div>
+    <div class="card"><h2>Gamepad and touch</h2><table>
+      <tr><td>Gamepad</td><td>Stick or d-pad to move. <kbd>A</kbd> punch, <kbd>B</kbd> kick, <kbd>X</kbd> special, <kbd>Y</kbd> super, <kbd>Start</kbd> pause.</td></tr>
+      <tr><td>Touch</td><td>Tap menus and cards. On-screen buttons appear during fights.</td></tr>
+      <tr><td>Classic controls</td><td>Turn on in Settings: special is <kbd>↓</kbd><kbd>↘</kbd><kbd>→</kbd> + punch, super is the same + kick.</td></tr>
+      <tr><td>Pause, sound</td><td><kbd>Esc</kbd> pauses. <kbd>M</kbd> mutes. More options in Settings.</td></tr>
+    </table></div>
+  </section>
+</main>
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/input.js"></script>
+<script src="js/game.js"></script>
+<script>
+{
+  const frame = document.getElementById('frame'), fs = document.getElementById('fs');
+  if (!frame.requestFullscreen) fs.hidden = true;
+  fs.addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else frame.requestFullscreen().catch(() => { fs.hidden = true; });
+  });
+}
+</script>
+</body>
+</html>
