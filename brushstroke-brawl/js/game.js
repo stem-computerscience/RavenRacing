@@ -358,7 +358,7 @@ SCREENS.select = {
       } else {
         ctx.drawImage(painting(d.id), x - 60, y - 20, CARD.w * 2, CARD.h * 1.4);
         ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(x, y, CARD.w, CARD.h);
-        drawFighter(ctx, d, x + CARD.w / 2, y + CARD.h - 22, 1, 'idle', frame + k * 20, 0.5);
+        drawFighter(ctx, d, x + CARD.w / 2 - 8, y + 150, 1, 'idle', frame + k * 20, 0.78);
         ctx.fillStyle = 'rgba(20,10,15,.85)'; ctx.fillRect(x, y + CARD.h - 22, CARD.w, 22); ctx.restore();
         txt(d.short.toUpperCase(), x + CARD.w / 2, y + CARD.h - 10, 19, '#fff');
       }
